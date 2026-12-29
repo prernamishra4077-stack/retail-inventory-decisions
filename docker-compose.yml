@@ -1,0 +1,40 @@
+# One command starts the database and the service:   docker compose up -d --build     (then open http://127.0.0.1:8010/)
+# Ports on your machine: API_PORT (default 8010) and PG_PORT (default 5438). Change them if something else uses them.
+# The service reads .env (Azure settings are needed only for /ask); inside Compose it always talks to the "postgres" container.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${PG_USER:-retail}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-retail_dev_pw}
+      POSTGRES_DB: ${PG_DB:-retail}
+    ports:
+      - "127.0.0.1:${PG_PORT:-5438}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-retail} -d ${PG_DB:-retail}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:${API_PORT:-8010}:8010"
+    # create the tables and load the inventory the first time only, then start the web service
+    command: ["sh", "-c", "python main.py init-db --if-empty && python main.py serve --host 0.0.0.0 --port 8010"]
+
+volumes:
+  pgdata:

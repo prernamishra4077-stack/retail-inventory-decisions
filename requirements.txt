@@ -1,0 +1,13 @@
+# runtime
+numpy
+lightgbm
+pandas
+statsmodels
+openai
+psycopg[binary]
+fastapi
+uvicorn
+pydantic
+python-dotenv
+httpx
+pandera

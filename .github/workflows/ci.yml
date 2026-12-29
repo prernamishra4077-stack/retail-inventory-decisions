@@ -1,0 +1,43 @@
+# Runs on GitHub after every push and pull request: lint, tests (with a real Postgres) and a Docker build.
+# No data files are in the repository, so tests marked needs_data are skipped here; run them on your own computer before pushing.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: retail
+          POSTGRES_PASSWORD: retail_dev_pw      # a throwaway database that exists only for this job
+          POSTGRES_DB: retail
+        ports:
+          - 5438:5432
+        options: >-
+          --health-cmd "pg_isready -U retail -d retail"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements-dev.txt -c constraints.txt
+      - run: ruff check .
+      - name: Create the empty tables
+        run: python -c "from retail_inventory import db; db.init_schema()"
+      - run: pytest -q -rs
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t retail-inventory-service .

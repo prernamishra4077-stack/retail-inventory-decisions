@@ -1,0 +1,18 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# data is never published: it is downloaded from Kaggle or made from it (see README). Only the folder markers are kept
+data/raw/*
+data/processed/*
+data/synthetic/*
+!data/synthetic/.gitkeep
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+data/processed/audit/
+data/users.json
+.~lock.*
+# working notes and project documents stay on this computer; README.md is the published documentation
+docs/

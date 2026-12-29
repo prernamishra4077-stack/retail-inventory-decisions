@@ -1,0 +1,18 @@
+[project]
+name = "retail-inventory-service"
+version = "0.1.0"
+description = "Demand forecasting tools, checked LLM agents, audit trail and review queue for retail inventory decisions"
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["needs_data: test needs the M5 data files in data/raw", "needs_db: test needs the Postgres database to be running"]
+
+[tool.ruff]
+line-length = 260
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E701", "E702", "E731", "E741"]
